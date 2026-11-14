@@ -177,7 +177,12 @@ void SessionPage::request() {
 QImage SessionPage::grab() const {
     if(!screen_) return {};
     QImage image=screen_->grabWindow(0).toImage().convertToFormat(QImage::Format_RGB32);
-    if(!image.isNull()) drawCursor(image,screen_);
+    if(!image.isNull()) {
+        // drawCursor converts logical coordinates to framebuffer pixels itself.
+        // QPainter must not apply the grab's device pixel ratio a second time.
+        image.setDevicePixelRatio(1.0);
+        drawCursor(image,screen_);
+    }
     return image;
 }
 void SessionPage::accept(const ShareOptions& options) {

@@ -2,6 +2,8 @@
 
 A remote desktop plugin for RetroShare: view and control a friend's screen over your encrypted RetroShare friend connection.
 
+> **⚠️ Experimental:** this plugin is still in development and not fully tested. Expect bugs, and only allow remote control to friends you trust.
+
 # Features
 
 - **Remote Desktop** tab on RetroShare's Network page

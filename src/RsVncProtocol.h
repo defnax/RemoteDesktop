@@ -18,7 +18,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Private RFB extension shared by the sharing side and the viewer window.
+// Private RFB extension shared by the RetroShare host and RetroShare VNC Viewer.
 // It carries capabilities, chat and UTF-8 clipboard. Files are not sent over VNC:
 // they go through RetroShare's own file transfer (a file link in private chat).
 // The viewer advertises the extension with a pseudo-encoding; the host only

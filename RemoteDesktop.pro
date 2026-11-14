@@ -9,16 +9,26 @@
         isEmpty(RETROSHARE_QT_MAJOR): RETROSHARE_QT_MAJOR = $$QT_MAJOR_VERSION
     }
 }
+
 QT += core gui widgets network
+
 CONFIG += c++17
 CONFIG -= debug_and_release
+DESTDIR = lib
+
 INCLUDEPATH += $$PWD/src $$PWD/viewer
 # Sharing engine (loopback VNC server + native input).
 SOURCES += $$PWD/src/VncWorker.cpp $$PWD/src/NativeInput.cpp
 HEADERS += $$PWD/src/VncWorker.h $$PWD/src/NativeInput.h $$PWD/src/RsVncProtocol.h
-OBJECTS_DIR = obj
-MOC_DIR = moc
-DESTDIR = lib
+
+OBJECTS_DIR = temp/obj
+MOC_DIR = temp/moc
+RCC_DIR = temp/qrc
+UI_DIR  = temp/ui
+
+TEMPLATE = lib
+CONFIG += plugin
+TARGET = RemoteDesktop
 
 lessThan(QT_MAJOR_VERSION, 5): error("Qt 5.12+ or Qt 6.2+ is required")
 equals(QT_MAJOR_VERSION, 5):lessThan(QT_MINOR_VERSION, 12): error("Qt 5.12+ is required")
@@ -48,13 +58,11 @@ win32 {
     LIBS += -lX11 -lXtst -ldl
 }
 
-TEMPLATE = lib
-CONFIG += plugin
-TARGET = RemoteDesktop
 isEmpty(RETROSHARE_SOURCE_DIR): error("Set RETROSHARE_SOURCE_DIR to the host source checkout")
 !exists($$RETROSHARE_SOURCE_DIR/libretroshare/src/retroshare/rsplugin.h): error("Invalid RETROSHARE_SOURCE_DIR")
 isEmpty(RETROSHARE_QT_MAJOR): error("Set RETROSHARE_QT_MAJOR=5 or 6 to declare the host Qt ABI")
 !equals(RETROSHARE_QT_MAJOR, $$QT_MAJOR_VERSION): error("This qmake Qt major does not match the RetroShare host")
+
 INCLUDEPATH += $$RETROSHARE_SOURCE_DIR/libretroshare/src \
                $$RETROSHARE_SOURCE_DIR/retroshare-gui/src \
                $$RETROSHARE_SOURCE_DIR/supportlibs/rapidjson/include
@@ -65,12 +73,14 @@ SOURCES += $$PWD/src/Plugin.cpp $$PWD/src/Service.cpp $$PWD/src/SessionPage.cpp 
 RESOURCES += $$PWD/src/images.qrc
 HEADERS += $$PWD/src/Service.h $$PWD/src/SessionPage.h $$PWD/src/HostDialogs.h $$PWD/src/ChatWindow.h \
            $$PWD/src/DesktopView.h $$PWD/viewer/ViewerWindow.h $$PWD/viewer/VncClient.h $$PWD/viewer/SystemKeys.h
+           
 win32:!contains(CONFIG, desktop_in_tree) {
     DEFINES += WINDOWS_SYS
     isEmpty(RETROSHARE_CORE_LIBRARY): error("Set RETROSHARE_CORE_LIBRARY to the matching core import library")
     isEmpty(RETROSHARE_GUI_LIBRARY): error("Set RETROSHARE_GUI_LIBRARY to the matching GUI import library")
     LIBS += $$quote($$RETROSHARE_CORE_LIBRARY) $$quote($$RETROSHARE_GUI_LIBRARY)
 }
+
 macx:!contains(CONFIG, desktop_in_tree): QMAKE_LFLAGS += -undefined dynamic_lookup
 # Old RetroShare headers contain deprecated APIs and GCC 15 template diagnostics.
 gcc {
