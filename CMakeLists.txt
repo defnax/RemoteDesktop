@@ -81,6 +81,24 @@ if(BUILD_RETROSHARE_PLUGIN)
               src/DesktopView.cpp viewer/ViewerWindow.cpp viewer/SystemKeys.cpp src/images.qrc)
   target_include_directories(RemoteDesktop PRIVATE "${RETROSHARE_SOURCE_DIR}/libretroshare/src" "${RETROSHARE_SOURCE_DIR}/retroshare-gui/src" "${RETROSHARE_SOURCE_DIR}/supportlibs/rapidjson/include")
   target_compile_definitions(RemoteDesktop PRIVATE ${RETROSHARE_COMPILE_DEFINITIONS})
+  # --- Own version (numbers in remotedesktop_version.h.in) ---------------------
+  set(REMOTEDESKTOP_GIT_REV 0000000)
+  find_package(Git QUIET)
+  if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short=7 HEAD
+                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+                    OUTPUT_VARIABLE REMOTEDESKTOP_GIT_REV OUTPUT_STRIP_TRAILING_WHITESPACE)
+    # re-run CMake after a commit, pull or checkout
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+                 "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD" "${CMAKE_CURRENT_SOURCE_DIR}/.git/logs/HEAD")
+  endif()
+  # The template uses qmake's $$REMOTEDESKTOP_GIT_REV syntax
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/remotedesktop_version.h.in" REMOTEDESKTOP_VERSION_H)
+  string(REPLACE "$$REMOTEDESKTOP_GIT_REV" "${REMOTEDESKTOP_GIT_REV}" REMOTEDESKTOP_VERSION_H "${REMOTEDESKTOP_VERSION_H}")
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/remotedesktop_version.h.tmp" "${REMOTEDESKTOP_VERSION_H}")
+  configure_file("${CMAKE_CURRENT_BINARY_DIR}/remotedesktop_version.h.tmp"
+                 "${CMAKE_CURRENT_BINARY_DIR}/remotedesktop_version.h" COPYONLY)
+  target_include_directories(RemoteDesktop PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(RemoteDesktop PRIVATE -Wno-deprecated-declarations -Wno-cpp)
     if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 15)

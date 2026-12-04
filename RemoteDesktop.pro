@@ -17,6 +17,20 @@ CONFIG -= debug_and_release
 DESTDIR = lib
 
 INCLUDEPATH += $$PWD/src $$PWD/viewer
+
+############################ RemoteDesktop own version ###########################
+# Version numbers are in remotedesktop_version.h.in; the git commit is read here.
+REMOTEDESKTOP_GIT_REV = 0000000
+exists($$PWD/.git/HEAD) {
+    REMOTEDESKTOP_GIT_SHA = $$cat($$PWD/.git/HEAD)
+    contains(REMOTEDESKTOP_GIT_SHA, "ref:"): REMOTEDESKTOP_GIT_SHA = $$cat($$PWD/.git/$$last(REMOTEDESKTOP_GIT_SHA))
+    !isEmpty(REMOTEDESKTOP_GIT_SHA): REMOTEDESKTOP_GIT_REV = $$str_member($$REMOTEDESKTOP_GIT_SHA, 0, 6)
+    # re-run qmake on the next "make" after a commit, pull or checkout
+    QMAKE_INTERNAL_INCLUDED_FILES += $$PWD/.git/HEAD $$PWD/.git/logs/HEAD
+}
+QMAKE_SUBSTITUTES += remotedesktop_version.h.in
+INCLUDEPATH += $$OUT_PWD
+
 # Sharing engine (loopback VNC server + native input).
 SOURCES += $$PWD/src/VncWorker.cpp $$PWD/src/NativeInput.cpp
 HEADERS += $$PWD/src/VncWorker.h $$PWD/src/NativeInput.h $$PWD/src/RsVncProtocol.h

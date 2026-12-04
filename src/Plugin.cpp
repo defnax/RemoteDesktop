@@ -28,6 +28,7 @@
 #include <QSettings>
 #include "Service.h"
 #include "SessionPage.h"
+#include "remotedesktop_version.h"   // generated from remotedesktop_version.h.in
 class RemoteDesktopPlugin : public RsPlugin {
 public:
     ~RemoteDesktopPlugin() override { stop(); delete service_; }
@@ -35,7 +36,12 @@ public:
     void setPlugInHandler(RsPluginHandler*) override {}
     std::string getPluginName() const override { return "Remote Desktop"; }
     std::string getShortPluginDescription() const override { return "Share a desktop with a RetroShare friend and view theirs in a pop-up window"; }
-    void getPluginVersion(int& major,int& minor,int& build,int& revision) const override { major=0; minor=2; build=0; revision=0; }
+    // Own version (remotedesktop_version.h.in); revision is the first 7 hex
+    // digits of the git commit.
+    void getPluginVersion(int& major,int& minor,int& build,int& revision) const override {
+        major=REMOTEDESKTOP_VERSION_MAJOR; minor=REMOTEDESKTOP_VERSION_MINOR;
+        build=REMOTEDESKTOP_VERSION_BUILD; revision=REMOTEDESKTOP_GIT_REV_NUM;
+    }
     uint16_t rs_service_id() const override { return DesktopServiceId; }
     p3Service* p3_service() const override { if(!service_) service_=new DesktopService; return service_; }
     // RetroShare has no plugin hook for Network tabs. FriendsDialog (the Network page)
